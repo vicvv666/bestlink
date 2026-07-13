@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Allow: /go/
+Sitemap: https://vic999.com/BestLink/sitemap.xml
