@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BestLink Admin Panel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{
+  'bl-bg':'#09090b','bl-card':'#15151c','bl-indigo':'#6366f1','bl-green':'#1dbf73','bl-pink':'#e60023','bl-red':'#ef4444','bl-amber':'#f59e0b'
+}}}}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,sans-serif;background:#09090b}
+.mono{font-family:'JetBrains Mono',monospace}
+.glass{background:rgba(21,21,28,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.06)}
+.glass:hover{border-color:rgba(99,102,241,.3)}
+.card{background:#15151c;border:1px solid rgba(255,255,255,.06);border-radius:1rem;transition:all .3s}
+.card:hover{border-color:rgba(99,102,241,.3)}
+.input{background:#0d0d14;border:1px solid rgba(255,255,255,.08);border-radius:.5rem;padding:.6rem .8rem;color:#fff;outline:none;transition:all .2s}
+.input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.btn{padding:.6rem 1.2rem;border-radius:.5rem;font-weight:600;font-size:.875rem;transition:all .2s;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem}
+.btn-indigo{background:#6366f1;color:#fff}.btn-indigo:hover{background:#4f46e5}
+.btn-green{background:#1dbf73;color:#000}.btn-green:hover{background:#16a85f}
+.btn-red{background:#ef4444;color:#fff}.btn-red:hover{background:#dc2626}
+.btn-ghost{background:transparent;color:#888;border:1px solid rgba(255,255,255,.1)}.btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.toast{position:fixed;top:1rem;right:1rem;z-index:100;padding:1rem 1.5rem;border-radius:.75rem;font-weight:600;animation:slideIn .3s ease;backdrop-filter:blur(10px)}
+@keyframes slideIn{from{transform:translateX(120%)}to{transform:translateX(0)}}
+@keyframes slideOut{from{transform:translateX(0)}to{transform:translateX(120%)}}
+.toast-out{animation:slideOut .3s ease forwards}
+.toast-ok{background:rgba(29,191,115,.15);border:1px solid #1dbf73;color:#1dbf73}
+.toast-err{background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#ef4444}
+.toast-info{background:rgba(99,102,241,.15);border:1px solid #6366f1;color:#6366f1}
+.tab-active{background:#6366f1;color:#fff}
+.tab-inactive{background:transparent;color:#666}
+.tab-inactive:hover{background:rgba(255,255,255,.05);color:#aaa}
+.fade{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.badge{padding:.15rem .5rem;border-radius:.25rem;font-size:.7rem;font-weight:600}
+.copy-input{cursor:pointer;transition:all .2s}
+.copy-input:hover{border-color:#6366f1}
+.copy-input:active{border-color:#1dbf73}
+</style>
+</head>
+
+<body class="bg-bl-bg text-white min-h-screen">
+
+<!-- ===== HEADER ===== -->
+<header class="fixed top-0 inset-x-0 z-40 glass border-b border-white/5">
+  <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-bl-indigo flex items-center justify-center text-white font-black">B</div>
+      <div>
+        <h1 class="font-bold text-lg">BestLink <span class="text-gray-500 text-sm font-normal">Admin Panel</span></h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="index.html" target="_blank" class="btn btn-ghost text-xs">🌐 View Site ↗</a>
+      <span id="save-status" class="text-xs text-gray-500">Ready</span>
+    </div>
+  </div>
+  <!-- Tabs -->
+  <div class="max-w-7xl mx-auto flex gap-1 px-6 pb-2 text-sm">
+    <button onclick="switchTab('services')" id="tab-services" class="px-4 py-1.5 rounded-lg font-semibold transition tab-active">Services</button>
+    <button onclick="switchTab('config')" id="tab-config" class="px-4 py-1.5 rounded-lg font-semibold transition tab-inactive">Affiliate Config</button>
+    <button onclick="switchTab('links')" id="tab-links" class="px-4 py-1.5 rounded-lg font-semibold transition tab-inactive">Go Links</button>
+    <button onclick="switchTab('deploy')" id="tab-deploy" class="px-4 py-1.5 rounded-lg font-semibold transition tab-inactive">🚀 Deploy</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto pt-28 px-6 pb-20">
+
+<!-- ===== TAB: SERVICES ===== -->
+<section id="panel-services" class="fade">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">Service Management</h2>
+    <button onclick="openServiceModal()" class="btn btn-indigo">+ Add Service</button>
+  </div>
+  <div class="overflow-x-auto card">
+    <table class="w-full text-sm">
+      <thead class="text-gray-400 uppercase text-xs">
+        <tr class="border-b border-white/5">
+          <th class="p-4 text-left">Emoji</th>
+          <th class="p-4 text-left">Title</th>
+          <th class="p-4 text-left">Slug</th>
+          <th class="p-4 text-left">Category</th>
+          <th class="p-4 text-left">Rating</th>
+          <th class="p-4 text-left">Price</th>
+          <th class="p-4 text-left">Fiverr URL</th>
+          <th class="p-4 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="services-table"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== TAB: CONFIG ===== -->
+<section id="panel-config" class="hidden fade">
+  <h2 class="text-2xl font-bold mb-6">Affiliate Configuration</h2>
+  <div class="card p-8 max-w-3xl">
+    <p class="text-gray-400 text-sm mb-6">Change your Fiverr affiliate ID here. All /go/ pages and service cards will automatically use this ID. Leave empty to use plain Fiverr links (no tracking).</p>
+    <div class="space-y-6">
+      <div>
+        <label class="block text-sm font-semibold mb-2">Fiverr Affiliate ID <span class="text-gray-500 font-normal">(required for commission tracking)</span></label>
+        <input id="cfg-aff-id" class="input w-full mono" placeholder="e.g. abc123 or leave empty">
+        <p class="text-xs text-gray-500 mt-2">Register at <a href="https://www.fiverr.com/affiliate_program" target="_blank" class="text-bl-indigo underline">fiverr.com/affiliate_program</a> to get your ID</p>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-2">Tracking Parameter Name</label>
+        <input id="cfg-param" class="input w-full mono" placeholder="aff" value="aff">
+        <p class="text-xs text-gray-500 mt-2">Fiverr uses <code class="mono text-bl-green">?aff=YOUR_ID</code> by default. Change if your program uses a different tracking param.</p>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-2">Redirect Delay (milliseconds)</label>
+        <input id="cfg-delay" type="number" class="input w-full mono" value="1500">
+        <p class="text-xs text-gray-500 mt-2">How long /go/ pages wait before auto-redirecting to Fiverr. 1500ms = 1.5 seconds.</p>
+      </div>
+    </div>
+    <div class="mt-8 flex gap-3">
+      <button onclick="saveConfig()" class="btn btn-indigo">💾 Save Config</button>
+      <button onclick="resetConfig()" class="btn btn-ghost">↺ Reset</button>
+    </div>
+    <!-- Preview -->
+    <div class="mt-8 pt-8 border-t border-white/5">
+      <h3 class="font-bold mb-3">Link Preview</h3>
+      <div class="card p-4">
+        <p class="text-xs text-gray-500 mb-2">Example: when someone visits <code class="text-bl-green mono">/BestLink/go/logo-design</code>, they will be redirected to:</p>
+        <code id="cfg-preview" class="mono text-bl-green text-sm break-all"></code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAB: LINKS ===== -->
+<section id="panel-links" class="hidden fade">
+  <h2 class="text-2xl font-bold mb-6">Go Links — Fixed Pinterest URLs</h2>
+  <p class="text-gray-400 text-sm mb-6">These are the fixed URLs you put in your Pinterest pins. They never change — even if your Fiverr affiliate link or category page changes. Just copy and paste into Pinterest.</p>
+  <div class="flex gap-3 mb-6">
+    <button onclick="copyAllLinks()" class="btn btn-indigo">📋 Copy All Links</button>
+    <button onclick="downloadLinksCsv()" class="btn btn-ghost">⬇ Download CSV</button>
+  </div>
+  <div id="links-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</section>
+
+<!-- ===== TAB: DEPLOY ===== -->
+<section id="panel-deploy" class="hidden fade">
+  <h2 class="2xl font-bold mb-6 text-2xl">🚀 Deploy to Server</h2>
+  <div class="space-y-6">
+    <!-- Deploy Info -->
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">Deploy Status</h3>
+        <div id="deploy-status" class="badge bg-yellow-500/20 text-yellow-500">Not deployed yet</div>
+      </div>
+      <div class="space-y-2 text-sm text-gray-300">
+        <div class="flex justify-between"><span class="text-gray-500">Target URL:</span> <code class="mono text-bl-green">https://vic999.com/BestLink/</code></div>
+        <div class="flex justify-between"><span class="text-gray-500">Server:</span> <code class="mono">47.251.170.110</code></div>
+        <div class="flex justify-between"><span class="text-gray-500">Remote Path:</span> <code class="mono">/var/www/vic999.com/bestlink/</code></div>
+        <div class="flex justify-between"><span class="text-gray-500">Files:</span> <span id="deploy-file-count" class="mono">—</span></div>
+      </div>
+    </div>
+
+    <!-- Method 1: Download ZIP + Manual Upload -->
+    <div class="card p-6">
+      <h3 class="font-bold text-lg mb-3">Method 1: Download & SFTP Upload</h3>
+      <p class="text-gray-400 text-sm mb-4">Download a ready-to-deploy ZIP containing all generated files (index.html, config.js, data.js, app.js, go/*.html, SEO files). Upload to <code class="mono text-bl-green">/var/www/vic999.com/bestlink/</code> via SFTP (e.g. FileZilla).</p>
+      <div class="flex gap-3 flex-wrap">
+        <button onclick="downloadZip()" class="btn btn-indigo">⬇ Download Deploy ZIP</button>
+        <button onclick="previewGenerated()" class="btn btn-ghost">👁 Preview Generated Files</button>
+      </div>
+    </div>
+
+    <!-- Method 2: SSH Command -->
+    <div class="card p-6">
+      <h3 class="font-bold text-lg mb-3">Method 2: SSH One-Line Deploy (Recommended)</h3>
+      <p class="text-gray-400 text-sm mb-4">Close your VPN first, then SSH to the server and run this one command. It downloads all files from GitHub API and deploys automatically.</p>
+      <div class="card p-3 bg-black/30">
+        <code id="ssh-command" class="mono text-xs text-bl-green break-all block select-all cursor-pointer" onclick="copySshCommand()"></code>
+      </div>
+      <p class="text-xs text-gray-500 mt-3">Click the command box to copy. SSH to <code class="mono">root@47.251.170.110</code> password: <code class="mono">Vicvv999</code></p>
+    </div>
+
+    <!-- Method 3: Direct deploy button (requires VPN off) -->
+    <div class="card p-6">
+      <h3 class="font-bold text-lg mb-3">Method 3: Auto Deploy (one-click, SSH from browser)</h3>
+      <p class="text-gray-400 text-sm mb-4">This panel will generate a shell script. Close VPN, click the button, and a terminal command will be shown to run on the server via SSH.</p>
+      <button onclick="generateDeployScript()" class="btn btn-green">⚡ Generate Deploy Script</button>
+      <div id="deploy-script-output" class="hidden mt-4 card p-3 bg-black/30">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-500">Copy this command and run on the server:</span>
+          <button onclick="copyDeployScript()" class="btn btn-ghost text-xs">📋 Copy</button>
+        </div>
+        <pre id="deploy-script-text" class="mono text-xs text-bl-green overflow-x-auto select-all"></pre>
+      </div>
+    </div>
+
+    <!-- Deploy History -->
+    <div class="card p-6">
+      <h3 class="font-bold text-lg mb-3">Deploy History</h3>
+      <div id="deploy-history" class="space-y-2 text-sm text-gray-400">
+        <p class="text-gray-600">No deploys yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== SERVICE MODAL ===== -->
+<div id="service-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="card p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h3 id="modal-title" class="font-bold text-xl">Add Service</h3>
+      <button onclick="closeServiceModal()" class="btn btn-ghost">✕</button>
+    </div>
+    <div class="space-y-4" id="service-form"></div>
+    <div class="mt-6 flex gap-3 justify-end">
+      <button onclick="closeServiceModal()" class="btn btn-ghost">Cancel</button>
+      <button onclick="saveService()" class="btn btn-indigo">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
